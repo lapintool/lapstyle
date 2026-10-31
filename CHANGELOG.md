@@ -6,6 +6,8 @@
 
 - Splitter handles stay transparent during hover and drag; only the centered short grip appears, including the keyboard focus indicator.
 
+- Notification containers scroll only once their notices stop fitting, so short stacks no longer clip shadows, focus rings or overflowing actions.
+
 ### Added
 
 - Tabs retain a configurable minimum width and move excess entries to a right-side menu, with typed selection, cancelable closing, keyboard navigation and automatic resize/content updates.

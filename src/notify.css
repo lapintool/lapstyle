@@ -14,8 +14,12 @@
   width: max-content;
   max-width: calc(100vw - 2 * var(--ls-notify-offset));
   max-height: calc(100dvh - 2 * var(--ls-notify-offset));
-  overflow-y: auto;
+  overflow: visible;
   pointer-events: none;
+}
+.ls-notify-container.is-overflowing {
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .ls-notify-container[data-position^="bottom"] {
   top: auto;

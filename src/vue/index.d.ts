@@ -238,6 +238,10 @@ export declare const LsCheckbox: LapstyleComponent<LsCheckboxProps, LsCheckboxEv
 
 export interface LsTabsProps {
   modelValue?: string | number | null;
+  minTabWidth?: number | string;
+  overflow?: boolean;
+  overflowLabel?: string;
+  closeLabel?: string;
   barOnly?: boolean;
   color?: "" | "blue" | "cyan" | "magenta" | "green" | "red" | "yellow" | "dark" | "gray" | "white" | "black";
 }

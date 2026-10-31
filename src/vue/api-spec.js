@@ -266,6 +266,10 @@ export const vueComponents = {
 </ls-tabs>`,
     props: [
       { name: "modelValue", type: "string | number | null", desc: "Active tab value" },
+      { name: "minTabWidth", type: "number | string", default: "7.5rem", desc: "Minimum tab width; numbers are pixels, strings are CSS lengths. Prevents tabs from shrinking into unreadable close buttons." },
+      { name: "overflow", type: "boolean", default: "true", desc: "Move tabs that do not fit into the right-side menu. false keeps native horizontal scrolling." },
+      { name: "overflowLabel", type: "string", default: "More tabs", desc: "Accessible overflow-menu label; bind to the application language" },
+      { name: "closeLabel", type: "string", default: "Close tab", desc: "Accessible close-action label in the overflow menu" },
       { name: "barOnly", type: "boolean", default: "false", desc: "Bar only, no panels region" },
       { name: "color", type: COLOR_TYPE, default: '""', desc: "Accent class on the bar" },
     ],
@@ -282,6 +286,13 @@ export const vueComponents = {
       { name: "default", desc: "LsTab items (also #tabs)" },
       { name: "tabs", desc: "Alias for tab items" },
       { name: "panels", desc: "Tab panels" },
+    ],
+    patterns: [
+      "Tabs have a default minimum width of 7.5rem. Set min-tab-width to a pixel number or CSS length. Class markup uses data-min-tab-width or --ls-tabs-min-tab-width.",
+      "When tabs do not fit, the right-side menu lists the overflow in original order, with selection and close actions. The active tab stays visible when there is room for at least one tab. A promoted active tab also remains in its original menu position, marked selected; reopening the menu reveals it. Menus are portaled outside clipping containers.",
+      "Set overflow=false (data-tab-overflow=false for class markup) to keep native horizontal scrolling instead. Content and selection survive resize and overflow changes.",
+      "Closing a menu entry emits the same cancelable close event with the original value, tab and index. When managing a Vue array, call event.preventDefault() in @close and remove the item from your array. No item DOM is moved into the menu.",
+      "ResizeObserver tracks the bar, tab sizes and minimum-width probe; dynamic labels and tab additions/removals refresh automatically. refreshTabs(root) can also request a synchronous layout update.",
     ],
   },
   LsTab: {

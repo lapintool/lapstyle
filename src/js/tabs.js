@@ -1,4 +1,5 @@
 import { trackListener } from "./util.js";
+import { createTabsOverflow } from "./tabs-overflow.js";
 
 const tabsState = new WeakMap();
 
@@ -51,6 +52,7 @@ function setActiveTab(root, tab, opts = {}) {
   }
 
   syncTabsScrolled(root);
+  refreshTabs(root);
 
   if (!opts.silent) {
     root.dispatchEvent(
@@ -87,6 +89,7 @@ function closeTab(root, tab) {
   const nextTabs = tabList(root);
   if (!nextTabs.length) {
     syncTabsScrolled(root);
+    refreshTabs(root);
     return;
   }
   if (wasActive) {
@@ -95,27 +98,44 @@ function closeTab(root, tab) {
     if (next) setActiveTab(root, next);
   } else {
     syncTabsScrolled(root);
+    refreshTabs(root);
   }
 }
 
 export function initTabs(root) {
   if (tabsState.has(root)) return;
-  const panels = panelList(root);
-  if (!panels.length && !tabList(root).length) return;
+  const bar = root.querySelector(":scope > .bar");
+  if (!bar) return;
 
   const cleanups = [];
   const sync = () => syncTabsScrolled(root);
 
-  panels.forEach((panel) => {
-    trackListener(cleanups, panel, "scroll", sync, { passive: true });
+  const overflow = createTabsOverflow(root, { select: (tab) => setActiveTab(root, tab), close: (tab) => closeTab(root, tab) });
+  let frame = 0, disposed = false;
+  const win = root.ownerDocument.defaultView;
+  const trackedPanels = new Set();
+  const trackedTabs = new Set();
+  function refresh() {
+    if (disposed) return;
+    if (frame) win.cancelAnimationFrame(frame);
+    frame = 0;
+    const panels = panelList(root), tabs = tabList(root);
+    for (const panel of trackedPanels) if (!panels.includes(panel)) { panel.removeEventListener("scroll", sync); ro?.unobserve(panel); trackedPanels.delete(panel); }
+    for (const panel of panels) if (!trackedPanels.has(panel)) { panel.addEventListener("scroll", sync, { passive: true }); ro?.observe(panel); trackedPanels.add(panel); }
+    for (const tab of trackedTabs) if (!tabs.includes(tab)) { ro?.unobserve(tab); trackedTabs.delete(tab); }
+    for (const tab of tabs) if (!trackedTabs.has(tab)) { ro?.observe(tab); trackedTabs.add(tab); }
+    overflow.refresh();
+    sync();
+  }
+  const schedule = () => { if (!disposed && !frame) frame = win.requestAnimationFrame(refresh); };
+  const mo = new MutationObserver((records) => {
+    if (records.some((record) => record.target === root || record.target === bar || bar.contains(record.target) || panelList(root).includes(record.target))) schedule();
   });
-
-  const mo = new MutationObserver(sync);
-  panels.forEach((panel) => {
-    mo.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
-  });
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
-  if (ro) panels.forEach((panel) => ro.observe(panel));
+  mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden", "disabled", "aria-disabled", "data-tab", "data-ls-value-type", "data-min-tab-width", "data-tab-overflow", "data-overflow-label", "data-close-label"] });
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+  ro?.observe(bar);
+  const probe = bar.querySelector(".ls-tabs__width-probe");
+  if (probe) ro?.observe(probe);
 
   const onClick = (event) => {
     const t = event.target;
@@ -123,7 +143,7 @@ export function initTabs(root) {
     const closeBtn = t.closest(".tab .close");
     if (closeBtn) {
       const tab = closeBtn.closest(".tab");
-      if (tab && root.contains(tab)) {
+      if (tab && tabList(root).includes(tab)) {
         event.preventDefault();
         event.stopPropagation();
         closeTab(root, tab);
@@ -131,12 +151,29 @@ export function initTabs(root) {
       return;
     }
     const tab = t.closest(".tab");
-    if (!tab || !root.contains(tab) || !tab.parentElement?.classList.contains("bar")) return;
+    if (!tab || !tabList(root).includes(tab)) return;
     event.preventDefault();
     setActiveTab(root, tab);
   };
 
   trackListener(cleanups, root, "click", onClick);
+  trackListener(cleanups, bar, "keydown", (event) => {
+    const tab = event.target.closest?.(".tab");
+    const tabs = tabList(root).filter((item) => !isTabDisabled(item));
+    if (!tabs.includes(tab) || event.target.closest(".close")) return;
+    let index = tabs.indexOf(tab);
+    const rtl = getComputedStyle(bar).direction === "rtl";
+    if (event.key === "ArrowRight") index = (index + (rtl ? -1 : 1) + tabs.length) % tabs.length;
+    else if (event.key === "ArrowLeft") index = (index + (rtl ? 1 : -1) + tabs.length) % tabs.length;
+    else if (event.key === "Home") index = 0;
+    else if (event.key === "End") index = tabs.length - 1;
+    else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveTab(root, tab); return; }
+    else if (event.key === "Delete" && tab.querySelector(":scope > .close")) { event.preventDefault(); closeTab(root, tab); return; }
+    else return;
+    event.preventDefault();
+    setActiveTab(root, tabs[index]);
+    tabs[index].focus({ preventScroll: true });
+  });
 
   // Ensure one active tab / panel visibility
   const tabs = tabList(root);
@@ -145,15 +182,23 @@ export function initTabs(root) {
   else sync();
 
   tabsState.set(root, {
+    refresh,
     destroy() {
+      disposed = true;
       cleanups.forEach((remove) => remove());
       mo.disconnect();
       if (ro) ro.disconnect();
+      if (frame) win.cancelAnimationFrame(frame);
+      trackedPanels.forEach((panel) => panel.removeEventListener("scroll", sync));
+      overflow.destroy();
       root.classList.remove("is-scrolled");
       tabsState.delete(root);
     },
   });
+  refresh();
 }
+
+export function refreshTabs(root) { tabsState.get(root)?.refresh(); }
 
 export function destroyTabs(root) {
   tabsState.get(root)?.destroy();

@@ -21,6 +21,7 @@ const tag = computed(() => (props.closable ? "div" : "button"));
     :class="{ 'is-active': active }"
     role="tab"
     :aria-selected="active ? 'true' : 'false'"
+    :tabindex="active && !disabled ? 0 : -1"
     :data-tab="String(value)"
     :data-ls-value-type="typeof value"
     :type="tag === 'button' ? 'button' : undefined"

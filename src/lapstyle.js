@@ -35,7 +35,7 @@ import {
 } from "./js/progress.js";
 import { destroySlider, initSlider, setSliderValue } from "./js/slider.js";
 import { destroySplitter, initSplitter, setSplitterSize } from "./js/splitter.js";
-import { destroyTabs, initTabs } from "./js/tabs.js";
+import { destroyTabs, initTabs, refreshTabs } from "./js/tabs.js";
 import { destroyTooltip, initTooltip } from "./js/tooltip.js";
 import { destroyScroll, initScroll, refreshScroll } from "./js/scroll.js";
 
@@ -97,6 +97,7 @@ const Lapstyle = {
   setDropdownOpen,
   initTabs,
   destroyTabs,
+  refreshTabs,
   initSlider,
   destroySlider,
   setSliderValue,
@@ -135,6 +136,7 @@ export {
   setDropdownOpen,
   initTabs,
   destroyTabs,
+  refreshTabs,
   initSlider,
   destroySlider,
   setSliderValue,

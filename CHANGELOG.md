@@ -8,6 +8,8 @@
 
 ### Added
 
+- Tabs retain a configurable minimum width and move excess entries to a right-side menu, with typed selection, cancelable closing, keyboard navigation and automatic resize/content updates.
+
 - `LsScroll` provides optional translucent overlay scrollbars without reserving content space, with drag/track/keyboard controls and automatic size updates. Existing CSS-only `.ls-scroll` behavior stays available.
 
 ## 0.5.5-alpha

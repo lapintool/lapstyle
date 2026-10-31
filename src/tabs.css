@@ -3,6 +3,7 @@
    未选字 --ls-text-dim；hover 只加亮字色。颜色 class 只改激活字色。 */
 
 .ls-tabs {
+  --ls-tabs-min-tab-width: 7.5rem;
   --ls-tabs-bar: var(--ls-tabs-bar-bg);
   --ls-tabs-color: var(--ls-text-dim);
   --ls-tabs-active: var(--ls-tabs-active-text);
@@ -13,6 +14,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  position: relative;
   border: 1px solid var(--ls-border);
   border-radius: var(--ls-tabs-radius);
   background: var(--ls-tabs-bar);
@@ -76,6 +78,7 @@
   align-items: flex-end;
   min-width: 0;
   padding: var(--ls-tabs-bar-pad) var(--ls-tabs-bar-pad) 0;
+  padding-inline-end: calc(var(--ls-tabs-bar-pad) + var(--ls-tabs-overflow-space, 0px));
   overflow-x: auto;
   overflow-y: hidden;
   background: var(--ls-tabs-bar);
@@ -102,8 +105,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
-  max-width: 16rem;
+  min-width: var(--ls-tabs-min-tab-width);
+  max-width: max(16rem, var(--ls-tabs-min-tab-width));
   margin: 0;
   padding: 4px 8px;
   border: 0;
@@ -267,3 +270,62 @@
   background: transparent;
   border-radius: 0;
 }
+
+.ls-tabs > .bar > .tab[data-ls-tab-overflow] { display: none; }
+.ls-tabs__width-probe {
+  position: absolute;
+  width: var(--ls-tabs-min-tab-width);
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ls-tabs__overflow {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 2rem;
+  max-width: 100%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ls-tabs-bar);
+}
+.ls-tabs__overflow[hidden] { display: none; }
+.ls-tabs__overflow > .ls-btn {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  color: var(--ls-tabs-color);
+}
+.ls-tabs__overflow-arrow {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  border-inline-end: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+}
+.ls-tabs__overflow-menu {
+  position: fixed;
+  z-index: calc(var(--ls-z-dialog) + 1);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(12rem, calc(100vw - 16px));
+  max-width: min(28rem, calc(100vw - 16px));
+  overflow: auto;
+  margin: 0;
+  padding: 0.375rem;
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-popover-radius, 0.375rem);
+  background: var(--ls-bg-elevated);
+  color: var(--ls-text);
+  box-shadow: var(--ls-popover-shadow);
+}
+.ls-tabs__overflow-menu[hidden] { display: none; }
+.ls-tabs__overflow-row { display: flex; align-items: center; gap: 0.25rem; }
+.ls-tabs__overflow-row > .item { flex: 1; }
+.ls-tabs__overflow-row > .ls-tabs__overflow-close { flex: 0 0 auto; }
+.ls-tabs__overflow-close[hidden] { display: none; }

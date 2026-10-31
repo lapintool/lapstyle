@@ -20,6 +20,7 @@ export function destroyDropdown(host: HTMLElement): void;
 export function setDropdownOpen(host: HTMLElement, open: boolean): void;
 export function initTabs(root: HTMLElement): void;
 export function destroyTabs(root: HTMLElement): void;
+export function refreshTabs(root: HTMLElement): void;
 export function initSlider(root: HTMLElement): void;
 export function destroySlider(root: HTMLElement): void;
 export function setSliderValue(
@@ -93,6 +94,7 @@ export const Lapstyle: {
   setDropdownOpen: typeof setDropdownOpen;
   initTabs: typeof initTabs;
   destroyTabs: typeof destroyTabs;
+  refreshTabs: typeof refreshTabs;
   initSlider: typeof initSlider;
   destroySlider: typeof destroySlider;
   setSliderValue: typeof setSliderValue;

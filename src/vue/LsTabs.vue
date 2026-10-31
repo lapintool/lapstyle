@@ -8,6 +8,10 @@ const model = defineModel({ type: [String, Number], default: null });
 const props = defineProps({
   barOnly: { type: Boolean, default: false },
   color: { type: String, default: "" },
+  minTabWidth: { type: [Number, String], default: "7.5rem" },
+  overflow: { type: Boolean, default: true },
+  overflowLabel: { type: String, default: "More tabs" },
+  closeLabel: { type: String, default: "Close tab" },
 });
 
 const emit = defineEmits(["change", "close"]);
@@ -73,7 +77,7 @@ watch(
 </script>
 
 <template>
-  <div ref="root" class="ls-tabs" :class="hostClass">
+  <div ref="root" class="ls-tabs" :class="hostClass" :data-min-tab-width="minTabWidth" :data-tab-overflow="String(overflow)" :data-overflow-label="overflowLabel" :data-close-label="closeLabel">
     <div class="bar" :class="color || undefined" role="tablist">
       <slot name="tabs" />
       <slot />

@@ -60,7 +60,7 @@ export function enhance(root = document) {
   forEachMatch(root, ".ls-splitter", initSplitter);
   forEachMatch(root, ".ls-progress", initProgress);
   forEachMatch(root, ".ls-tooltip", initTooltip);
-  forEachMatch(root, ".ls-expand", initExpand);
+  forEachMatch(root, ".ls-expand, .ls-expand-inline", initExpand);
   forEachMatch(root, ".ls-menu", initMenu);
 }
 
@@ -76,7 +76,7 @@ export function destroy(root = document) {
   forEachMatch(root, ".ls-splitter", destroySplitter);
   forEachMatch(root, ".ls-progress", destroyProgress);
   forEachMatch(root, ".ls-tooltip", destroyTooltip);
-  forEachMatch(root, ".ls-expand", destroyExpand);
+  forEachMatch(root, ".ls-expand, .ls-expand-inline", destroyExpand);
   forEachMatch(root, ".ls-menu", destroyMenu);
 }
 

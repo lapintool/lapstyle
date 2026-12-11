@@ -6,6 +6,52 @@
  * data-duration：如 0.5s / 500 / 500ms（缺�?--ls-expand-duration�?
  */
 
+.ls-expand-inline {
+  border: 1px solid var(--ls-border);
+  border-radius: var(--ls-expand-inline-radius, 8px);
+}
+
+.ls-expand-inline > .frame > .head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: var(--ls-bg-elevated);
+  color: var(--ls-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ls-expand-inline > .frame {
+  border-radius: inherit;
+}
+
+.ls-expand-inline > .frame > .head:focus-visible {
+  outline: 2px solid var(--ls-accent);
+  outline-offset: -2px;
+}
+
+.ls-expand-inline > .frame > .head::before {
+  content: "";
+  border-block: 5px solid transparent;
+  border-inline-start: 7px solid currentColor;
+}
+
+.ls-expand-inline.is-expanded > .frame > .head::before {
+  transform: rotate(90deg);
+}
+
+.ls-expand-inline > .frame > .body {
+  display: flow-root;
+  box-sizing: border-box;
+}
+
 .ls-expand {
   --ls-expand-collapsed-w: 1.75rem;
   --ls-expand-collapsed-h: 1.75rem;

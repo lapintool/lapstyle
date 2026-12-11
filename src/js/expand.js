@@ -462,9 +462,43 @@ function pinExpandFloatDock(root) {
   root.setAttribute("data-ls-float-place", anchor);
 }
 
+const inlineAnimations = new WeakMap();
+
+function setInlineExpandOpen(root, frame, open, instant) {
+  const body = frame.querySelector(":scope > .body");
+  if (!(body instanceof HTMLElement)) return;
+
+  const from = body.getBoundingClientRect().height;
+  inlineAnimations.get(body)?.cancel();
+  inlineAnimations.delete(body);
+  root.classList.toggle("is-expanded", open);
+  frame.querySelector(":scope > .head")?.setAttribute("aria-expanded", String(open));
+  body.toggleAttribute("inert", !open);
+  body.style.height = open ? "" : "0px";
+  const to = open ? body.getBoundingClientRect().height : 0;
+  body.style.overflow = open ? "" : "hidden";
+
+  if (instant || Math.abs(from - to) < 0.5) return;
+  const animation = animateExpandFrames(body, [{ height: `${from}px` }, { height: `${to}px` }], applyExpandDurationVar(root));
+  if (!animation) return;
+  body.style.overflow = "hidden";
+  inlineAnimations.set(body, animation);
+  const settle = () => {
+    if (inlineAnimations.get(body) !== animation) return;
+    inlineAnimations.delete(body);
+    if (open) body.style.removeProperty("overflow");
+  };
+  animation.onfinish = settle;
+  animation.oncancel = settle;
+}
+
 export function setExpandOpen(root, open, instant = false) {
   if (!(root instanceof HTMLElement)) return;
-  ensureExpandFrame(root);
+  const frame = ensureExpandFrame(root);
+  if (root.classList.contains("ls-expand-inline")) {
+    setInlineExpandOpen(root, frame, open, instant);
+    return;
+  }
   applyExpandConfig(root);
   const durationMs = applyExpandDurationVar(root);
   const expand = expandMode(root, "data-expand");
@@ -505,9 +539,36 @@ export function setExpandOpen(root, open, instant = false) {
 
 export function initExpand(root) {
   if (!(root instanceof HTMLElement) || expandState.has(root)) return;
-  ensureExpandFrame(root);
-  const head = root.querySelector(".head");
+  const frame = ensureExpandFrame(root);
+  const head = frame.querySelector(":scope > .head");
   if (!(head instanceof HTMLElement)) return;
+
+  const initial = root.hasAttribute("data-expanded") || root.classList.contains("is-expanded");
+  const onClick = (event) => {
+    event.preventDefault();
+    const open = !root.classList.contains("is-expanded");
+    setExpandOpen(root, open);
+    root.dispatchEvent(new CustomEvent("ls-expand:toggle", { detail: { open }, bubbles: true }));
+  };
+  const cleanups = [];
+  trackListener(cleanups, head, "click", onClick);
+
+  if (root.classList.contains("ls-expand-inline")) {
+    setExpandOpen(root, initial, true);
+    expandState.set(root, {
+      destroy() {
+        const body = frame.querySelector(":scope > .body");
+        inlineAnimations.get(body)?.cancel();
+        inlineAnimations.delete(body);
+        body?.removeAttribute("inert");
+        body?.style.removeProperty("height");
+        body?.style.removeProperty("overflow");
+        cleanups.forEach((remove) => remove());
+        expandState.delete(root);
+      },
+    });
+    return;
+  }
 
   const authorAnchor = root.hasAttribute("data-ls-float-anchor");
   const config = applyExpandConfig(root);
@@ -521,21 +582,9 @@ export function initExpand(root) {
 
   const isFloat = config.collapse === "float";
 
-  const initial =
-    root.hasAttribute("data-expanded") ||
-    root.classList.contains("is-expanded");
   // 先落到收起/展开尺寸，再钉浮动坐标，避免用未布局的 rect
   setExpandOpen(root, initial, true);
   if (isFloat) pinExpandFloatDock(root);
-
-  const onClick = (event) => {
-    event.preventDefault();
-    const open = !root.classList.contains("is-expanded");
-    setExpandOpen(root, open, false);
-    root.dispatchEvent(new CustomEvent("ls-expand:toggle", { detail: { open }, bubbles: true }));
-  };
-  const cleanups = [];
-  trackListener(cleanups, head, "click", onClick);
 
   const onAttr = (mutations) => {
     for (const m of mutations) {

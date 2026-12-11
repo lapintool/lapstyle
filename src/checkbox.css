@@ -3,12 +3,6 @@
    方形（默认）/ 圆形（.round）/ 开关（.switch）/ 按钮（.btn）。
    勾选图标为 Material 路径（check / task_alt），不引入图标库。 */
 
-@property --ls-ripple {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 .ls-checkbox {
   --ls-checkbox-color: var(--ls-checkbox-unchecked);
   --ls-checkbox-on: var(--ls-accent);
@@ -135,25 +129,53 @@
  * ------------------------------------------------------------------------- */
 
 .ls-checkbox:not(.switch):not(.btn) {
-  --ls-ripple: 0px;
+  --ls-checkbox-halo: transparent;
+  --ls-checkbox-spread: 0px;
+  --ls-checkbox-center: calc(var(--ls-checkbox-size) / 2);
   min-height: var(--ls-checkbox-size);
   padding-inline: var(--ls-checkbox-size) 8px;
-  background-image: radial-gradient(
-    circle closest-side,
-    color-mix(in srgb, var(--ls-checkbox-color) calc(var(--ls-radio-ripple) * 100%), transparent) 100%,
-    transparent 100%
-  );
-  background-repeat: no-repeat;
-  background-position: calc((var(--ls-checkbox-size) - var(--ls-ripple)) / 2) 50%;
-  background-size: var(--ls-ripple) var(--ls-ripple);
-  transition: --ls-ripple var(--ls-hover);
+}
+
+/* A compact icon keeps its halo and glyph on the same axis without taking
+   extra horizontal space. The label still provides the full control height. */
+.ls-checkbox.icon-only:not(.switch):not(.btn) {
+  --ls-checkbox-center: calc(var(--ls-box) / 2);
+  width: var(--ls-box);
+  padding-inline: 0;
+  overflow: visible;
+}
+
+.ls-checkbox:not(.switch):not(.btn) > .box {
+  position: absolute;
+  left: var(--ls-checkbox-center);
+  top: 50%;
+  width: var(--ls-box);
+  height: var(--ls-box);
+  border-radius: 50%;
+  background-color: var(--ls-checkbox-halo);
+  box-shadow: 0 0 0 var(--ls-checkbox-spread) var(--ls-checkbox-halo);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: background-color var(--ls-hover), box-shadow var(--ls-hover);
+}
+
+/* Paint the glyph above the independent halo. Plain HTML labels without
+   the optional .box retain the shadow fallback below. */
+.ls-checkbox:not(.switch):not(.btn):has(> .box)::before {
+  --ls-checkbox-halo: transparent;
+  z-index: 1;
+  box-shadow: none;
+  clip-path: none;
+}
+.ls-checkbox:not(.switch):not(.btn):has(> .box)::after {
+  z-index: 1;
 }
 
 .ls-checkbox:not(.switch):not(.btn)::before,
 .ls-checkbox:not(.switch):not(.btn)::after {
   content: "";
   position: absolute;
-  left: calc((var(--ls-checkbox-size) - var(--ls-box)) / 2);
+  left: calc(var(--ls-checkbox-center) - var(--ls-box) / 2);
   top: 50%;
   width: var(--ls-box);
   height: var(--ls-box);
@@ -165,11 +187,16 @@
 .ls-checkbox:not(.switch):not(.btn)::before {
   border: 2px solid var(--ls-checkbox-color);
   border-radius: var(--ls-checkbox-radius);
-  background: transparent;
+  /* 光晕跟随方框中心向外绘制，不占布局，也不依赖 label 的宽度。 */
+  background: var(--ls-checkbox-halo);
+  box-shadow: 0 0 0 var(--ls-checkbox-spread) var(--ls-checkbox-halo);
+  /* Keep the square corners visible at rest; grow the circular mask with the shadow. */
+  clip-path: circle(max(calc(var(--ls-box) * .71), calc(var(--ls-box) / 2 + var(--ls-checkbox-spread))));
   transition:
     background-color var(--ls-hover),
     border-color var(--ls-hover),
-    box-shadow var(--ls-hover);
+    box-shadow var(--ls-hover),
+    clip-path var(--ls-hover);
 }
 
 .ls-checkbox:not(.switch):not(.btn):has(:checked)::before {
@@ -183,7 +210,7 @@
 }
 
 .ls-checkbox.color:not(.switch):not(.btn):has(:checked)::before {
-  background: transparent;
+  background: var(--ls-checkbox-halo);
 }
 
 .ls-checkbox.round:not(.switch):not(.btn)::before {
@@ -191,12 +218,14 @@
 }
 
 .ls-checkbox:not(.switch):not(.btn):not(:has(:disabled)):has(:focus-visible) {
-  --ls-ripple: var(--ls-checkbox-size);
+  --ls-checkbox-halo: color-mix(in srgb, var(--ls-checkbox-color) calc(var(--ls-radio-ripple) * 100%), transparent);
+  --ls-checkbox-spread: calc((var(--ls-checkbox-size) - var(--ls-box)) / 2);
 }
 
 @media (any-hover: hover) {
   .ls-checkbox:not(.switch):not(.btn):not(:has(:disabled)):hover {
-    --ls-ripple: var(--ls-checkbox-size);
+    --ls-checkbox-halo: color-mix(in srgb, var(--ls-checkbox-color) calc(var(--ls-radio-ripple) * 100%), transparent);
+    --ls-checkbox-spread: calc((var(--ls-checkbox-size) - var(--ls-box)) / 2);
   }
 }
 
@@ -222,7 +251,7 @@
 
 .ls-checkbox.round:not(.switch):not(.btn)::after {
   --ls-tick: calc(var(--ls-box) - 4px);
-  left: calc((var(--ls-checkbox-size) - var(--ls-tick)) / 2);
+  left: calc(var(--ls-checkbox-center) - var(--ls-tick) / 2);
   width: var(--ls-tick);
   height: var(--ls-tick);
   margin-top: calc(var(--ls-tick) / -2);

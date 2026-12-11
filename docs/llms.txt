@@ -2,8 +2,8 @@
 
 > Desktop Vue UI kit. Use Ls* / ls-* components (v-model, events, slots). CSS tokens are the look layer.
 
-Install: `pnpm add lapstyle@0.5.5-alpha`
-GitHub alternative: `pnpm add github:lapintool/lapstyle#v0.5.5-alpha`.
+Install: `pnpm add lapstyle@0.5.6-alpha`
+GitHub alternative: `pnpm add github:lapintool/lapstyle#v0.5.6-alpha`.
 Setup: `app.use(LapstyleVue)` and `import "lapstyle/index.css"`.
 Theme: `<html data-theme="dark|light|mint|sky|pink|brown|amber">`.
 Scale: `<html data-ls-scale="sm|md|lg|xl">` (root font 14/16/18/20px; omit = md).

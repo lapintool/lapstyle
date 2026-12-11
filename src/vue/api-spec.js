@@ -646,13 +646,14 @@ export const vueComponents = {
     name: "LsExpand",
     tag: "ls-expand",
     page: "expand",
-    summary: "Corner / edge / float expand panel. v-model is expanded state.",
+    summary: "Corner / edge / float expand panel, or an inline disclosure in normal document flow. v-model is expanded state.",
     cssRoot: ".ls-expand",
     minimal: `<ls-expand v-model="open" collapse="tr" :open-width="240" :open-height="180" title="Panel">
   Notes, a form, or a list.
 </ls-expand>`,
     props: [
       { name: "modelValue", type: "boolean", default: "false", desc: "Expanded (v-model)" },
+      { name: "inline", type: "boolean", default: "false", desc: "Full-width header and content-height body in normal flow; ignores docking and fixed size options" },
       {
         name: "collapse",
         type: '"" | "tl" | "tr" | "bl" | "br" | "t" | "r" | "b" | "l" | "float"',

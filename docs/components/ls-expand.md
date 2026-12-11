@@ -1,6 +1,6 @@
 # LsExpand (`ls-expand`)
 
-Corner / edge / float expand panel. v-model is expanded state.
+Corner / edge / float expand panel, or an inline disclosure in normal document flow. v-model is expanded state.
 
 Import: `import { LsExpand } from "lapstyle/vue"` (or `app.use(LapstyleVue)`).
 
@@ -17,6 +17,7 @@ Import: `import { LsExpand } from "lapstyle/vue"` (or `app.use(LapstyleVue)`).
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelValue` | `boolean` | `false` | Expanded (v-model) |
+| `inline` | `boolean` | `false` | Full-width header and content-height body in normal flow; ignores docking and fixed size options |
 | `collapse` | `"" \| "tl" \| "tr" \| "bl" \| "br" \| "t" \| "r" \| "b" \| "l" \| "float"` | `""` | Where the collapsed button docks. Empty: derived from expand, else tr |
 | `expand` | `"" \| "tl" \| "tr" \| "bl" \| "br" \| "t" \| "r" \| "b" \| "l" \| "float"` | `""` | Open shape. Corner collapse: same corner or an adjacent edge. Edge collapse: same edge. Empty: same as collapse |
 | `floatAnchor` | `"" \| "tl" \| "tr" \| "bl" \| "br"` | `""` | Float only: pinned corner (default br) |

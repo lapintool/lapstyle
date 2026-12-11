@@ -12,6 +12,7 @@ import {
 const open = defineModel({ type: Boolean, default: false });
 
 const props = defineProps({
+  inline: { type: Boolean, default: false },
   expand: { type: String, default: "" },
   collapse: { type: String, default: "" },
   floatAnchor: { type: String, default: "" },
@@ -36,6 +37,7 @@ const config = computed(() =>
 );
 
 const attrs = computed(() => {
+  if (props.inline) return open.value ? { "data-expanded": "" } : {};
   const c = config.value;
   const out = {
     "data-expand": c.expand,
@@ -49,6 +51,7 @@ const attrs = computed(() => {
 });
 
 function onToggle(ev) {
+  if (ev.target !== root.value) return;
   const next = Boolean(ev.detail?.open);
   if (next === open.value) return;
   syncing = true;
@@ -68,13 +71,13 @@ watch(open, (next) => {
 watch(
   () => config.value.issues,
   (issues) => {
-    if (root.value) warnExpandIssues(root.value, issues);
+    if (root.value && !props.inline) warnExpandIssues(root.value, issues);
   },
   { flush: "post" },
 );
 
 watch(
-  () => [config.value.expand, config.value.collapse, config.value.floatAnchor],
+  () => [props.inline, config.value.expand, config.value.collapse, config.value.floatAnchor],
   () => {
     if (root.value instanceof HTMLElement) refreshExpand(root.value);
   },
@@ -91,7 +94,7 @@ watch(
 
 onMounted(() => {
   if (!(root.value instanceof HTMLElement)) return;
-  warnExpandIssues(root.value, config.value.issues);
+  if (!props.inline) warnExpandIssues(root.value, config.value.issues);
   enhance(root.value);
 });
 
@@ -101,7 +104,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="ls-expand" v-bind="attrs" @ls-expand:toggle="onToggle">
+  <div ref="root" :class="inline ? 'ls-expand-inline' : 'ls-expand'" v-bind="attrs" @ls-expand:toggle="onToggle">
     <div class="frame">
       <button
         type="button"
@@ -111,7 +114,7 @@ onBeforeUnmount(() => {
       >
         <slot name="head">
           <span v-if="title" class="title">{{ title }}</span>
-          <span class="icon" aria-hidden="true">
+          <span v-if="!inline" class="icon" aria-hidden="true">
             <slot name="icon">
               <svg
                 viewBox="0 0 24 24"

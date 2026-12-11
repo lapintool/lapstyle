@@ -2,17 +2,22 @@
 
 ## Unreleased
 
-### Changed
-
-- Splitter handles stay transparent during hover and drag; only the centered short grip appears, including the keyboard focus indicator.
-
-- Notification containers scroll only once their notices stop fitting, so short stacks no longer clip shadows, focus rings or overflowing actions.
+## 0.5.6-alpha
 
 ### Added
 
 - Tabs retain a configurable minimum width and move excess entries to a right-side menu, with typed selection, cancelable closing, keyboard navigation and automatic resize/content updates.
-
 - `LsScroll` provides optional translucent overlay scrollbars without reserving content space, with drag/track/keyboard controls and automatic size updates. Existing CSS-only `.ls-scroll` behavior stays available.
+- `LsExpand` supports an `inline` mode (`.ls-expand-inline`) for full-width, content-height disclosure panels in normal document flow.
+
+### Changed
+
+- Splitter handles stay transparent during hover and drag; only the centered short grip appears, including the keyboard focus indicator.
+- Notification containers scroll only once their notices stop fitting, so short stacks no longer clip shadows, focus rings or overflowing actions.
+
+### Fixed
+
+- Checkbox hover and focus halos stay centered on the box without relying on label width or taking extra space in `.icon-only` mode.
 
 ## 0.5.5-alpha
 

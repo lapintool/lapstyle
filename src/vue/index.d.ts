@@ -567,6 +567,7 @@ export declare const LsProgress: LapstyleComponent<LsProgressProps, LsProgressEv
 
 export interface LsExpandProps {
   modelValue?: boolean;
+  inline?: boolean;
   collapse?: "" | "tl" | "tr" | "bl" | "br" | "t" | "r" | "b" | "l" | "float";
   expand?: "" | "tl" | "tr" | "bl" | "br" | "t" | "r" | "b" | "l" | "float";
   floatAnchor?: "" | "tl" | "tr" | "bl" | "br";
